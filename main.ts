@@ -1,18 +1,19 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Bakso Brawl — Duel Gerobak Pasar
+// make.fun bounty: best-two-player-fighting-game-20261129-1200 ($100 USDC, 50 paid places).
+// A two-player fighting game on one keyboard: Bang Bakso (red apron, heavy punches, long-range
+// kicks) vs Mang Siomay (teal apron, faster jabs) brawl in front of a sunny market street —
+// best of 3 rounds, 60-second timer, bakso/siomay projectiles, blocks and combos, with a
+// cheering crowd, hitstop, screen shake and floating damage numbers. The game itself lives in
+// game/ (plain static files, no libraries, no network while playing); this entrypoint only
+// hands it in: it copies game/ and screenshots/ from beside this file into the output
+// directory and writes dossier.json there, the summary the judge reads, with the vendored
+// make.fun library. Written for this entry by the agent (the starter's Block Dodger is gone).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +44,10 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  // Agent-written summary line: confirm the hand-in landed and how big the dossier is,
+  // so a local run shows at a glance that the entry is complete (game/ + screenshots/ + dossier).
+  const dossierBytes = statSync(join(out, 'dossier.json')).size;
+  console.log(`main.ts: Bakso Brawl handed in -> ${join(out, 'dossier.json')} (${dossierBytes.toLocaleString('en-US')} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
